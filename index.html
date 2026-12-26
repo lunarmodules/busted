@@ -60,7 +60,6 @@
             <li><a href="#asserts"><i class="icon-chevron-right"></i>Asserts</a></li>
             <li><a href="#spies-mocks-stubs"><i class="icon-chevron-right"></i>Spies, Stubs & Mocks</a></li>
             <li><a href="#matchers"><i class="icon-chevron-right"></i>Matchers</a></li>
-            <li><a href="#async-tests"><i class="icon-chevron-right"></i>Async Tests</a></li>
             <li><a href="#private"><i class="icon-chevron-right"></i>Private</a></li>
             <li><a href="#output-handlers"><i class="icon-chevron-right"></i>Output Handlers</a></li>
             <li><a href="#moonscript"><i class="icon-chevron-right"></i>Moonscript</a></li>
@@ -1047,31 +1046,11 @@ end)
         </section>
 
         <section class="division" id="async-tests">
-          <h2>Async Tests</h2>
+          <h2>Async Tests (removed)</h2>
           <p>
-            Sometimes you need to write tests that work with asynchronous calls
-            such as when dealing with HTTP requests, threads, or database
-            calls. Call <code>async()</code> at the top of an <code>it</code>
-            to specify that your test should wait, and call <code>done()</code>
-            to complete a test.
+            Busted 2 no longer provides the former <code>async()</code>,
+            <code>done()</code> or <code>guard()</code> helpers.
           </p>
-
-<pre><code data-language="lua">
-describe('API integration tests', function()
-  it('loads user data', function()
-    async()
-
-    local user_id = 1
-
-    makeAPICall(function(data)
-      -- do things
-      assert.are.equal(user_id, data.id)
-      done()
-    )
-  end)
-end)
-</code></pre>
-
         </section>
 
         <section class="division" id="private">
@@ -1201,15 +1180,6 @@ describe "moonscript tests", ->
 
   it "fails", ->
     assert.error(-> assert.are.equal false, true)
-
-describe "async moonscript tests", ->
-  it "runs async tests", () ->
-    async()
-
-    some_asynchronous_call(guard ->
-      assert.is_true true
-      done()
-    )
 
 </code></pre>
 
