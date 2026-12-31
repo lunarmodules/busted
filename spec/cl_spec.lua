@@ -1,4 +1,5 @@
 local utils = require 'pl.utils'
+local json = require 'dkjson'
 local file = require 'pl.file'
 local path = require 'pl.path'
 local normpath = path.normpath
@@ -259,6 +260,40 @@ describe('Tests the busted command-line options', function()
     success, errcnt = executeBusted('--pattern=cl_two_failures.lua$ --output=not_found_here')
     assert.is_false(success)
     assert.is_equal(2, errcnt)
+  end)
+
+  it('outputs pending tests as JSON', function()
+    local success, _, out = executeBusted('--pattern=cl_pending.lua$ --output=json')
+    assert.is_true(success)
+    local report, _, err = json.decode(out)
+    assert.is_nil(err, out)
+    assert.is_equal(3, #report.pendings)
+    assert.is_equal(0, #report.errors)
+    assert.match('finish this test later', report.pendings[1].message)
+    assert.match('without func argument', report.pendings[3].name)
+    assert.is_equal('pending', report.pendings[3].element.descriptor)
+    assert.is_nil(report.pendings[3].element.attributes.default_fn)
+    assert.is_table(report.pendings[3].trace)
+    assert.is_number(report.duration)
+  end)
+
+  it('outputs errors with nested test metadata as JSON', function()
+    local success, _, out = executeBusted('--pattern=cl_json_report.lua$ --output=json')
+    assert.is_false(success)
+    local report, _, err = json.decode(out)
+    assert.is_nil(err, out)
+    assert.is_equal(1, #report.successes)
+    assert.is_equal(1, #report.failures)
+    assert.is_equal(2, #report.errors)
+    assert.match('custom table error', report.errors[1].message)
+    assert.match('describe error', report.errors[2].message)
+    assert.is_equal('describe', report.errors[2].element.descriptor)
+    local child = report.errors[2].element.it[1]
+    assert.is_equal('does not run', child.name)
+    assert.is_nil(child.run)
+    assert.is_nil(child.env)
+    assert.is_table(child.trace)
+    assert.is_number(report.duration)
   end)
 
   it('tests running with --output specified with module in lua path', function()
